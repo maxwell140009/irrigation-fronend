@@ -2,15 +2,16 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Sprout, MapPin, ArrowUpRight, Plus, X } from 'lucide-react';
+import { Sprout, MapPin, ArrowUpRight, Plus, X, Cpu, Radio, Calendar } from 'lucide-react';
 
 export default function CropsPage() {
   const [plots, setPlots] = useState<any[]>([]);
   const [textures, setTextures] = useState<any[]>([]);
+  const [capteursDispos, setCapteursDispos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  // États pour le formulaire de création avec ajout de superficie
+  // 1. Ajout de date_semis dans l'état initial
   const [newPlot, setNewPlot] = useState({
     nom_zone: '',
     id_site: 1,
@@ -19,11 +20,13 @@ export default function CropsPage() {
     superficie: '',
     h_cc: 12, 
     h_pf: 4,
-    mode: 'AUTOMATIQUE (Actif)'
+    mode: 'AUTOMATIQUE (Actif)',
+    date_semis: '', // <-- Ajouté ici
+    selected_gateway: '',
+    assigned_sensors: [] as { id_noeud: number; position: string }[]
   });
 
   const fetchData = () => {
-    // 1. Récupérer les parcelles
     fetch('http://localhost:5000/api/parcelles')
       .then((res) => res.json())
       .then((data) => {
@@ -31,7 +34,6 @@ export default function CropsPage() {
       })
       .catch((err) => console.error("Erreur chargement parcelles:", err));
 
-    // 2. Récupérer les textures de sol depuis la BDD (table type_sol)
     fetch('http://localhost:5000/api/parcelles/textures')
       .then((res) => res.json())
       .then((data) => {
@@ -51,10 +53,17 @@ export default function CropsPage() {
             }));
           }
         }
+      })
+      .catch((err) => console.error("Erreur chargement textures:", err));
+
+    fetch('http://localhost:5000/api/noeuds-capteurs/disponibles')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) setCapteursDispos(data);
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Erreur chargement textures:", err);
+        console.error("Erreur chargement capteurs disponibles:", err);
         setLoading(false);
       });
   };
@@ -63,7 +72,6 @@ export default function CropsPage() {
     fetchData();
   }, []);
 
-  // Met à jour automatiquement h_cc et h_pf selon la texture sélectionnée
   const handleTextureChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedId = Number(e.target.value);
     const foundTexture = textures.find(t => {
@@ -97,21 +105,41 @@ export default function CropsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      // 2. Envoi de date_semis au backend
       const res = await fetch('http://localhost:5000/api/parcelles', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newPlot),
+        body: JSON.stringify({
+          nom_zone: newPlot.nom_zone,
+          id_site: newPlot.id_site,
+          id_culture: newPlot.id_culture,
+          id_texture: newPlot.id_texture,
+          superficie: newPlot.superficie,
+          h_cc: newPlot.h_cc,
+          h_pf: newPlot.h_pf,
+          mode: newPlot.mode,
+          date_semis: newPlot.date_semis || null // Envoie null si vide
+        }),
       });
       
-      const textResponse = await res.text();
-      let data;
-      try {
-        data = JSON.parse(textResponse);
-      } catch {
-        data = { message: textResponse };
-      }
+      const data = await res.json();
 
       if (res.ok) {
+        const createdParcelleId = data.Id_parcelle || data.id_parcelle || data.id;
+
+        if (createdParcelleId && newPlot.assigned_sensors.length > 0) {
+          for (const sensor of newPlot.assigned_sensors) {
+            await fetch(`http://localhost:5000/api/noeuds-capteurs/${sensor.id_noeud}/assigner`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                id_parcelle: createdParcelleId,
+                position: sensor.position
+              })
+            });
+          }
+        }
+
         setIsModalOpen(false);
         fetchData(); 
       } else {
@@ -132,7 +160,7 @@ export default function CropsPage() {
             Recherche &amp; Développement ITRA
           </div>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight">Parcelles &amp; Suivi Phénologique</h1>
-          <p className="text-sm text-slate-400 mt-1">Gestion des blocs expérimentaux et calculs agronomiques connectés à la BDD.</p>
+          <p className="text-sm text-slate-400 mt-1">Gestion des blocs expérimentaux, ESP32 et capteurs d'humidité.</p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
@@ -177,6 +205,12 @@ export default function CropsPage() {
                     </span>
                   </div>
                   <div className="flex justify-between">
+                    <span className="text-slate-400">Date de semis :</span>
+                    <span className="font-bold text-slate-800">
+                      {plot.date_semis ? new Date(plot.date_semis).toLocaleDateString() : 'Non définie'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
                     <span className="text-slate-400">Capacité au champ (h_cc) :</span>
                     <span className="font-bold text-slate-800">{plot.h_cc ?? plot.hCc}</span>
                   </div>
@@ -192,7 +226,7 @@ export default function CropsPage() {
                     href={`/dashboard/crops/${plotId}`}
                     className="text-emerald-600 flex items-center gap-1 font-bold hover:underline cursor-pointer"
                   >
-                    Détails <ArrowUpRight className="w-3.5 h-3.5" />
+                    Détails &amp; Capteurs <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>
@@ -204,10 +238,12 @@ export default function CropsPage() {
       {/* Modale de Création */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-[2.5rem] p-8 max-w-lg w-full shadow-xl space-y-6 max-h-[90vh] overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-slate-300">
+          <div className="bg-white rounded-[2.5rem] p-8 max-w-xl w-full shadow-xl space-y-6 max-h-[90vh] overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full">
             <div className="flex justify-between items-center">
-              <h2 className="text-xl font-black text-slate-900">Nouvelle Parcelle</h2>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 rounded-xl bg-slate-50 text-slate-400 hover:text-slate-700">
+              <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+                <Cpu className="w-6 h-6 text-emerald-600" /> Nouvelle Parcelle &amp; Matériel
+              </h2>
+              <button onClick={() => setIsModalOpen(false)} className="p-2 rounded-xl bg-slate-50 text-slate-400 hover:text-slate-700 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -219,22 +255,8 @@ export default function CropsPage() {
                   type="text"
                   name="nom_zone"
                   required
-                  placeholder="Ex: Secteur C - Pépinière"
+                  placeholder="Ex: Secteur A - Expérience Maïs"
                   value={newPlot.nom_zone}
-                  onChange={handleChange}
-                  className="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-900 focus:outline-emerald-600"
-                />
-              </div>
-
-              {/* Champ Superficie */}
-              <div>
-                <label className="block text-slate-600 font-semibold mb-1">Superficie (en m²)</label>
-                <input
-                  type="number"
-                  step="any"
-                  name="superficie"
-                  placeholder="Ex: 500"
-                  value={newPlot.superficie}
                   onChange={handleChange}
                   className="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-900 focus:outline-emerald-600"
                 />
@@ -242,28 +264,32 @@ export default function CropsPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-600 font-semibold mb-1">ID du Site (`id_site`)</label>
+                  <label className="block text-slate-600 font-semibold mb-1">Superficie (en m²)</label>
                   <input
                     type="number"
-                    name="id_site"
-                    value={newPlot.id_site}
+                    step="any"
+                    name="superficie"
+                    placeholder="Ex: 500"
+                    value={newPlot.superficie}
                     onChange={handleChange}
                     className="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-900 focus:outline-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-600 font-semibold mb-1">ID de la Culture (`id_culture`)</label>
+                  {/* AJOUT DU CHAMP DATE DE SEMIS */}
+                  <label className="block text-slate-600 font-semibold mb-1 flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-emerald-600" /> Date de Semis
+                  </label>
                   <input
-                    type="number"
-                    name="id_culture"
-                    value={newPlot.id_culture}
+                    type="date"
+                    name="date_semis"
+                    value={newPlot.date_semis}
                     onChange={handleChange}
                     className="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-900 focus:outline-emerald-600"
                   />
                 </div>
               </div>
 
-              {/* Liste déroulante des textures de sol */}
               <div>
                 <label className="block text-slate-600 font-semibold mb-1">Texture du sol</label>
                 <select
@@ -272,62 +298,102 @@ export default function CropsPage() {
                   onChange={handleTextureChange}
                   className="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-900 focus:outline-emerald-600"
                 >
-                  {textures.length === 0 ? (
-                    <option value="" disabled>Chargement des textures...</option>
-                  ) : (
-                    textures.map((t) => {
-                      const idTex = t.Id_texture || t.idTexture || t.id;
-                      const nomTex = t.nom_texture || t.nomTexture;
-                      const ccDef = t.valeur_h_cc_defaut ?? t.valeurHCcDefaut ?? 0;
-                      const pfDef = t.valeur_h_pf_defaut ?? t.valeurHPfDefaut ?? 0;
-                      return (
-                        <option key={idTex} value={idTex} className="text-slate-900 bg-white">
-                          {nomTex} (CC : {ccDef}%, PF : {pfDef}%)
-                        </option>
-                      );
-                    })
-                  )}
+                  {textures.map((t) => {
+                    const idTex = t.Id_texture || t.idTexture || t.id;
+                    const nomTex = t.nom_texture || t.nomTexture;
+                    const ccDef = t.valeur_h_cc_defaut ?? t.valeurHCcDefaut ?? 0;
+                    const pfDef = t.valeur_h_pf_defaut ?? t.valeurHPfDefaut ?? 0;
+                    return (
+                      <option key={idTex} value={idTex}>
+                        {nomTex} (CC : {ccDef}%, PF : {pfDef}%)
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
-              {/* Champs h_cc et h_pf verrouillés et synchronisés */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 font-semibold mb-1">Capacité Champ (`h_cc`)</label>
                   <input
                     type="number"
-                    step="any"
-                    name="h_cc"
-                    value={Number.isNaN(newPlot.h_cc) ? '' : newPlot.h_cc}
+                    value={newPlot.h_cc}
                     readOnly
-                    className="w-full bg-slate-100 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-500 cursor-not-allowed select-none"
+                    className="w-full bg-slate-100 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-500 cursor-not-allowed"
                   />
                 </div>
                 <div>
                   <label className="block text-slate-600 font-semibold mb-1">Point Flétrissement (`h_pf`)</label>
                   <input
                     type="number"
-                    step="any"
-                    name="h_pf"
-                    value={Number.isNaN(newPlot.h_pf) ? '' : newPlot.h_pf}
+                    value={newPlot.h_pf}
                     readOnly
-                    className="w-full bg-slate-100 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-500 cursor-not-allowed select-none"
+                    className="w-full bg-slate-100 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-500 cursor-not-allowed"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-slate-600 font-semibold mb-1">Mode d'irrigation</label>
-                <select
-                  name="mode"
-                  value={newPlot.mode}
-                  onChange={handleChange}
-                  className="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl font-bold text-slate-900 focus:outline-emerald-600"
-                >
-                  <option value="AUTOMATIQUE (Actif)">AUTOMATIQUE (Actif)</option>
-                  <option value="MANUEL">MANUEL</option>
-                  <option value="MAINTENANCE">MAINTENANCE</option>
-                </select>
+              {/* Section Matériel / Capteurs */}
+              <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 space-y-3">
+                <h4 className="font-bold text-emerald-800 flex items-center gap-1.5 text-xs tracking-wider uppercase">
+                  <Radio className="w-4 h-4 text-emerald-600" /> Assignation du Matériel (Optionnel)
+                </h4>
+                {capteursDispos.length === 0 ? (
+                  <p className="text-xs text-amber-600 font-medium">Aucun capteur libre disponible en stock actuellement.</p>
+                ) : (
+                  <div className="max-h-40 overflow-y-auto space-y-2 pr-1">
+                    {capteursDispos.map((capteur) => {
+                      const idNoeud = capteur.id_noeud || capteur.Id_Noeud;
+                      const isSelected = newPlot.assigned_sensors.some(s => s.id_noeud === idNoeud);
+                      
+                      return (
+                        <div key={idNoeud} className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+                          <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setNewPlot(prev => ({
+                                    ...prev,
+                                    assigned_sensors: [...prev.assigned_sensors, { id_noeud: idNoeud, position: 'Nord' }]
+                                  }));
+                                } else {
+                                  setNewPlot(prev => ({
+                                    ...prev,
+                                    assigned_sensors: prev.assigned_sensors.filter(s => s.id_noeud !== idNoeud)
+                                  }));
+                                }
+                              }}
+                              className="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4"
+                            />
+                            Capteur #{idNoeud} (Gateway #{capteur.id_gateway} - Pin {capteur.broche_capteur})
+                          </label>
+
+                          {isSelected && (
+                            <select
+                              value={newPlot.assigned_sensors.find(s => s.id_noeud === idNoeud)?.position || 'Nord'}
+                              onChange={(e) => {
+                                const pos = e.target.value;
+                                setNewPlot(prev => ({
+                                  ...prev,
+                                  assigned_sensors: prev.assigned_sensors.map(s => s.id_noeud === idNoeud ? { ...s, position: pos } : s)
+                                }));
+                              }}
+                              className="bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg font-semibold text-slate-800"
+                            >
+                              <option value="Nord">Nord</option>
+                              <option value="Sud">Sud</option>
+                              <option value="Est">Est</option>
+                              <option value="Ouest">Ouest</option>
+                              <option value="Centre">Centre</option>
+                            </select>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="pt-4 flex justify-end gap-3">
@@ -342,7 +408,7 @@ export default function CropsPage() {
                   type="submit"
                   className="px-6 py-3 rounded-2xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 cursor-pointer shadow-sm"
                 >
-                  Enregistrer
+                  Enregistrer &amp; Assigner
                 </button>
               </div>
             </form>
