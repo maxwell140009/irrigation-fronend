@@ -18,7 +18,9 @@ export default function KpiCard({ title, value, unit, icon, trend, children }: K
     <div className="bg-emerald-950/20 border border-emerald-900/40 rounded-2xl p-5 shadow-xl backdrop-blur-md overflow-hidden relative">
       {/* Icône en fond en filigrane */}
       <div className="absolute top-0 right-0 p-4 opacity-5 text-emerald-400">
-        {React.cloneElement(icon as React.ReactElement, { className: 'w-16 h-16' })}
+        <div className="w-16 h-16">
+  {icon}
+</div>
       </div>
       
       <div className="flex items-center justify-between text-emerald-300/80 mb-3 relative z-10">
