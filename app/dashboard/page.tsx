@@ -1,7 +1,7 @@
 // src/app/dashboard/page.tsx
 import React from 'react';
 import DashboardContent from './components/DashboardContent';
-import { DashboardData } from '@/types/irrigation';
+import { DashboardData } from '../types/irrigation';
 
 // Données de secours (mock) si le backend NestJS n'est pas encore démarré
 const fallbackData: DashboardData = {

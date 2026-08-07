@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { Activity } from 'lucide-react';
-import { PhenologicalStageKey, CropStageInfo } from '@/types/irrigation';
+import { PhenologicalStageKey, CropStageInfo } from '../../types/irrigation';
 
 interface PhenologySelectorProps {
   currentStage: PhenologicalStageKey;

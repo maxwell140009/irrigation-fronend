@@ -1,5 +1,5 @@
 // src/services/api.ts
-import { DashboardData } from '@/types/irrigation';
+import { DashboardData } from '../types/irrigation';
 
 // URL de ton backend NestJS (à configurer dans un fichier .env plus tard)
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
