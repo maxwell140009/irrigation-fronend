@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Thermometer, Wind, Activity, ShieldCheck, Power, Sliders, Layers, Calendar, ArrowUpRight, Droplets, CheckCircle2, AlertTriangle, ChevronRight, X, Mail } from 'lucide-react';
 import PhenologySelector from './PhenologySelector';
-import { DashboardData, PhenologicalStageKey } from '@/types/irrigation';
+import { DashboardData, PhenologicalStageKey } from '../../types/irrigation';
 
 interface DashboardContentProps {
   initialData: DashboardData;
