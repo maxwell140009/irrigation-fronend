@@ -15,24 +15,24 @@ interface KpiCardProps {
 
 export default function KpiCard({ title, value, unit, icon, trend, children }: KpiCardProps) {
   return (
-    <div className="bg-emerald-950/20 border border-emerald-900/40 rounded-2xl p-5 shadow-xl backdrop-blur-md overflow-hidden relative">
+    <div className="bg-emerald-950/20 border border-emerald-900/40 rounded-2xl p-4 sm:p-5 shadow-xl backdrop-blur-md overflow-hidden relative">
       {/* Icône en fond en filigrane */}
       <div className="absolute top-0 right-0 p-4 opacity-5 text-emerald-400">
-        <div className="w-16 h-16">
-  {icon}
-</div>
-      </div>
-      
-      <div className="flex items-center justify-between text-emerald-300/80 mb-3 relative z-10">
-        <span className="text-xs font-semibold uppercase tracking-wider">{title}</span>
-        <div className="text-emerald-400">
+        <div className="w-14 h-14 sm:w-16 sm:h-16">
           {icon}
         </div>
       </div>
       
-      <div className="flex items-baseline gap-1 relative z-10">
-        <div className="text-3xl font-bold text-white">{value}</div>
-        {unit && <div className="text-lg font-normal text-emerald-300/60">{unit}</div>}
+      <div className="flex items-center justify-between gap-2 text-emerald-300/80 mb-3 relative z-10">
+        <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider truncate">{title}</span>
+        <div className="text-emerald-400 shrink-0">
+          {icon}
+        </div>
+      </div>
+      
+      <div className="flex items-baseline gap-1 relative z-10 flex-wrap">
+        <div className="text-2xl sm:text-3xl font-bold text-white">{value}</div>
+        {unit && <div className="text-base sm:text-lg font-normal text-emerald-300/60">{unit}</div>}
       </div>
 
       {trend && (

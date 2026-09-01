@@ -16,11 +16,9 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
   const [isPumpRunning, setIsPumpRunning] = useState<boolean>(initialData.pumpStatus);
   const [selectedDuration, setSelectedDuration] = useState(10);
   
-  // États pour la gestion des parcelles dynamiques
   const [plots, setPlots] = useState<any[]>([]);
   const [selectedPlotId, setSelectedPlotId] = useState<number | null>(null);
   
-  // États pour les données dynamiques et le moteur de décision
   const [parcelleInfo, setParcelleInfo] = useState({
     nom_zone: 'Chargement...',
     mode: '...',
@@ -31,21 +29,16 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
   const [vitesseVent, setVitesseVent] = useState<number>(0);
   const [historiqueIrrigation, setHistoriqueIrrigation] = useState<any[]>([]);
   
-  // État pour la gestion de l'e-mail de notification de la parcelle active
   const [notificationEmail, setNotificationEmail] = useState<string>('');
   const [emailStatusMessage, setEmailStatusMessage] = useState<string>('');
 
-  // État pour l'ouverture du panneau des notifications (cloche) et la liste dynamique
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notificationsList, setNotificationsList] = useState<any[]>([]);
 
-  // État pour la modale d'historique complet
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
-  // Nouvel état pour stocker le rapport complet du Moteur de Décision NestJS
   const [moteurDecision, setMoteurDecision] = useState<any>(null);
 
-  // Fonction pour récupérer l'historique d'irrigation de la parcelle active
   const fetchHistorique = async (plotId: number) => {
     try {
       const historiqueRes = await fetch(`${API_BASE_URL}/api/irrigation/historique/${plotId}`);
@@ -60,7 +53,6 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
     }
   };
 
-  // Fonction pour récupérer les notifications dynamiques depuis le backend
   const fetchNotifications = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/notifications`);
@@ -75,7 +67,6 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
     }
   };
 
-  // 1. Charger la liste des parcelles et des notifications au démarrage
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/parcelles`)
       .then((res) => res.json())
@@ -91,7 +82,6 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
     fetchNotifications();
   }, []);
 
-  // 2. Mettre à jour les données dès que la parcelle sélectionnée change
   useEffect(() => {
     if (!selectedPlotId) return;
 
@@ -221,36 +211,36 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
   const getDecisionBadge = (decisionType: string) => {
     switch (decisionType) {
       case 'IRRIGATION_TOTALE':
-        return <span className="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-black flex items-center gap-1.5"><AlertTriangle className="w-4 h-4"/> IRRIGATION TOTALE REQUISE</span>;
+        return <span className="px-3 sm:px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] sm:text-xs font-black flex items-center gap-1.5 whitespace-nowrap"><AlertTriangle className="w-4 h-4 shrink-0"/> IRRIGATION TOTALE REQUISE</span>;
       case 'IRRIGATION_PARTIELLE':
-        return <span className="px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-black flex items-center gap-1.5"><Droplets className="w-4 h-4"/> IRRIGATION PARTIELLE</span>;
+        return <span className="px-3 sm:px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[11px] sm:text-xs font-black flex items-center gap-1.5 whitespace-nowrap"><Droplets className="w-4 h-4 shrink-0"/> IRRIGATION PARTIELLE</span>;
       case 'ATTENTE_PLUIE':
-        return <span className="px-3.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-black flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4"/> ATTENTE PLUIE PRÉVUE</span>;
+        return <span className="px-3 sm:px-3.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-[11px] sm:text-xs font-black flex items-center gap-1.5 whitespace-nowrap"><CheckCircle2 className="w-4 h-4 shrink-0"/> ATTENTE PLUIE PRÉVUE</span>;
       default:
-        return <span className="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-black flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4"/> SOL SATISFAISANT</span>;
+        return <span className="px-3 sm:px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] sm:text-xs font-black flex items-center gap-1.5 whitespace-nowrap"><CheckCircle2 className="w-4 h-4 shrink-0"/> SOL SATISFAISANT</span>;
     }
   };
 
   return (
-    <div className="p-8 space-y-8 max-w-7xl mx-auto bg-[#F8FAFC] min-h-full text-slate-900 font-sans relative">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto bg-[#F8FAFC] min-h-full text-slate-900 font-sans relative">
       
       {/* HEADER & SÉLECTEUR DE PARCELLE UNIFIÉ AVEC CLOCHE FONCTIONNELLE */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-white p-8 rounded-[2.5rem] shadow-xs relative">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6 bg-white p-5 sm:p-6 lg:p-8 rounded-[1.75rem] sm:rounded-[2.5rem] shadow-xs relative">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-bold tracking-wide mb-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Recherche &amp; Innovation Agronomique • ITRA
+          <div className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-[11px] sm:text-xs font-bold tracking-wide mb-2">
+            <span className="w-2 h-2 shrink-0 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Recherche &amp; Innovation Agronomique · ITRA</span>
           </div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Supervision &amp; Irrigation Intelligente</h1>
-          <p className="text-sm text-slate-400 mt-1">Pilotez et surveillez l'automatisation des parcelles expérimentales en temps réel.</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Supervision &amp; Irrigation Intelligente</h1>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1">Pilotez et surveillez l'automatisation des parcelles expérimentales en temps réel.</p>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
           {/* BOUTON CLOCHE DE NOTIFICATION FONCTIONNEL */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button 
               onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-              className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 transition-all cursor-pointer relative"
+              className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 transition-all cursor-pointer relative"
               title="Centre de notifications"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -261,7 +251,7 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
 
             {/* PANNEAU DÉROULANT DES NOTIFICATIONS DYNAMIQUES */}
             {isNotificationsOpen && (
-              <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-100 p-6 z-50 animate-fadeIn">
+              <div className="absolute right-0 mt-3 w-[88vw] max-w-sm sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-100 p-5 sm:p-6 z-50 animate-fadeIn">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                     🔔 Centre d'Alertes ITRA
@@ -277,10 +267,9 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
                 <div className="py-4 space-y-3 max-h-72 overflow-y-auto">
                   <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100 text-xs">
                     <p className="font-bold text-emerald-900">Destinataire actif :</p>
-                    <p className="text-emerald-700 font-mono mt-0.5">{notificationEmail || 'Aucun e-mail configuré'}</p>
+                    <p className="text-emerald-700 font-mono mt-0.5 break-all">{notificationEmail || 'Aucun e-mail configuré'}</p>
                   </div>
 
-                  {/* Affichage de la liste dynamique des notifications */}
                   {notificationsList.length > 0 ? (
                     notificationsList.map((notif, index) => (
                       <div key={index} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs space-y-1">
@@ -312,14 +301,14 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
 
           {/* SÉLECTEUR DE PARCELLE */}
           {plots.length > 0 && (
-            <div className="flex items-center gap-3 bg-slate-50 border border-slate-100 px-5 py-3 rounded-2xl">
-              <Layers className="w-5 h-5 text-emerald-600" />
-              <div className="flex flex-col">
+            <div className="flex items-center gap-2.5 sm:gap-3 bg-slate-50 border border-slate-100 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl min-w-0 flex-1 sm:flex-none">
+              <Layers className="w-5 h-5 shrink-0 text-emerald-600" />
+              <div className="flex flex-col min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Zone Active</span>
                 <select
                   value={selectedPlotId || ''}
                   onChange={(e) => setSelectedPlotId(Number(e.target.value))}
-                  className="bg-transparent font-extrabold text-slate-800 text-sm focus:outline-none cursor-pointer"
+                  className="bg-transparent font-extrabold text-slate-800 text-xs sm:text-sm focus:outline-none cursor-pointer max-w-[45vw] sm:max-w-none truncate"
                 >
                   {plots.map((p) => {
                     const id = p.Id_parcelle || p.id_parcelle || p.id;
@@ -338,37 +327,37 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
       </div>
 
       {/* 1. SECTION HERO : MÉTÉO & CARACTÉRISTIQUES PARCELLE */}
-      <div className="relative w-full rounded-[2.5rem] overflow-hidden shadow-xl flex flex-col justify-between p-8 text-white bg-slate-900">
+      <div className="relative w-full rounded-[1.75rem] sm:rounded-[2.5rem] overflow-hidden shadow-xl flex flex-col justify-between p-5 sm:p-6 lg:p-8 text-white bg-slate-900">
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-slate-900 z-10" />
 
-        <div className="relative z-20 flex flex-wrap items-center justify-between gap-4 mb-12">
-          <div className="flex items-center gap-4 bg-white/10 backdrop-blur-xl px-5 py-3 rounded-2xl border border-white/10 shadow-lg">
-            <div className="flex items-center gap-2.5">
-              <Thermometer className="w-5 h-5 text-emerald-400" />
-              <span className="text-base font-bold tracking-tight">{data.temperature}°C</span>
+        <div className="relative z-20 flex flex-wrap items-center gap-3 sm:gap-4 mb-8 sm:mb-12">
+          <div className="flex items-center gap-3 sm:gap-4 bg-white/10 backdrop-blur-xl px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl border border-white/10 shadow-lg">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <Thermometer className="w-5 h-5 shrink-0 text-emerald-400" />
+              <span className="text-sm sm:text-base font-bold tracking-tight">{data.temperature}°C</span>
             </div>
             <div className="h-4 w-px bg-white/20" />
-            <span className="text-xs text-slate-200 font-medium">Humidité Air : {data.airHumidity}%</span>
+            <span className="text-[11px] sm:text-xs text-slate-200 font-medium">Humidité Air : {data.airHumidity}%</span>
           </div>
 
-          <div className="flex items-center gap-2.5 bg-white/10 backdrop-blur-xl px-5 py-3 rounded-2xl border border-white/10 shadow-lg">
-            <Wind className="w-5 h-5 text-emerald-400" />
-            <span className="text-xs font-semibold tracking-wide">Vent : {vitesseVent} m/s</span>
+          <div className="flex items-center gap-2 sm:gap-2.5 bg-white/10 backdrop-blur-xl px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl border border-white/10 shadow-lg">
+            <Wind className="w-5 h-5 shrink-0 text-emerald-400" />
+            <span className="text-[11px] sm:text-xs font-semibold tracking-wide">Vent : {vitesseVent} m/s</span>
           </div>
         </div>
 
-        <div className="relative z-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold tracking-wide mb-2.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Mode : {parcelleInfo.mode} • Culture : {parcelleInfo.culture}
+        <div className="relative z-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] sm:text-xs font-semibold tracking-wide mb-2.5">
+              <span className="w-2 h-2 shrink-0 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Mode : {parcelleInfo.mode} · Culture : {parcelleInfo.culture}</span>
             </div>
-            <h2 className="text-3xl font-black tracking-tight text-white">{parcelleInfo.nom_zone}</h2>
-            <p className="text-xs text-slate-300 mt-1">Superficie couverte : {parcelleInfo.superficie} m² • Texture ID : {parcelleInfo.id_texture}</p>
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white break-words">{parcelleInfo.nom_zone}</h2>
+            <p className="text-xs text-slate-300 mt-1">Superficie couverte : {parcelleInfo.superficie} m² · Texture ID : {parcelleInfo.id_texture}</p>
           </div>
 
-          <div className="flex items-center gap-4 bg-white/10 backdrop-blur-xl px-6 py-4 rounded-3xl border border-white/10">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+          <div className="flex items-center gap-3 sm:gap-4 bg-white/10 backdrop-blur-xl px-5 sm:px-6 py-3.5 sm:py-4 rounded-3xl border border-white/10 shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-400">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -380,50 +369,50 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
       </div>
 
       {/* 2. GRILLE BENTO : STATS & CAPTEURS + BILAN AGRONOMIQUE */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-[2.5rem] p-8 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-bold uppercase tracking-wider">Humidité Actuelle du Sol</span>
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="bg-white rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-6 lg:p-8 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-400 gap-2">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">Humidité Actuelle du Sol</span>
+            <div className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
               <Activity className="w-6 h-6" />
             </div>
           </div>
-          <div className="mt-6">
-            <div className="text-5xl font-black tracking-tight text-slate-900">{data.soilHumidity}%</div>
+          <div className="mt-5 sm:mt-6">
+            <div className="text-4xl sm:text-5xl font-black tracking-tight text-slate-900">{data.soilHumidity}%</div>
             <p className="text-xs text-emerald-600 font-bold mt-2 flex items-center gap-1">
-              <ArrowUpRight className="w-4 h-4" /> Capteur physique ESP32 (Temps réel)
+              <ArrowUpRight className="w-4 h-4 shrink-0" /> Capteur physique ESP32 (Temps réel)
             </p>
           </div>
         </div>
 
-        <div className="bg-white rounded-[2.5rem] p-8 shadow-xs flex flex-col justify-between md:col-span-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Recommandation du Moteur Agronomique (ITRA)</span>
+        <div className="bg-white rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-6 lg:p-8 shadow-xs flex flex-col justify-between md:col-span-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">Recommandation du Moteur Agronomique (ITRA)</span>
             {moteurDecision && getDecisionBadge(moteurDecision.decision || moteurDecision.bilanHydriqueEtDecision?.decision)}
           </div>
           
-          <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+          <div className="mt-5 sm:mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            <div className="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-100">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Réserve Utile (RU)</span>
-              <span className="text-lg font-black text-slate-800 mt-1 block">
+              <span className="text-base sm:text-lg font-black text-slate-800 mt-1 block">
                 {moteurDecision?.donneesAgronomiques?.reserveUtileMm ?? moteurDecision?.reserve_utile_mm ?? '---'} mm
               </span>
             </div>
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+            <div className="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-100">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">ETc (Conso. culture)</span>
-              <span className="text-lg font-black text-slate-800 mt-1 block">
+              <span className="text-base sm:text-lg font-black text-slate-800 mt-1 block">
                 {moteurDecision?.donneesMeteoEtc?.etcMm ?? '---'} mm/j
               </span>
             </div>
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+            <div className="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-100">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Apport conseillé</span>
-              <span className="text-lg font-black text-emerald-600 mt-1 block">
+              <span className="text-base sm:text-lg font-black text-emerald-600 mt-1 block">
                 {moteurDecision?.bilanHydriqueEtDecision?.quantite_apporter_mm ?? moteurDecision?.quantite_apporter_mm ?? 0} mm
               </span>
             </div>
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+            <div className="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-100">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Durée arrosage</span>
-              <span className="text-lg font-black text-emerald-600 mt-1 block">
+              <span className="text-base sm:text-lg font-black text-emerald-600 mt-1 block">
                 {Math.round((moteurDecision?.bilanHydriqueEtDecision?.duree_arrosage_secondes ?? moteurDecision?.duree_arrosage_secondes ?? 0) / 60)} min
               </span>
             </div>
@@ -438,7 +427,7 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
       </div>
 
       {/* 3. STADE PHÉNOLOGIQUE */}
-      <div className="bg-white rounded-[2.5rem] p-8 shadow-xs">
+      <div className="bg-white rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-6 lg:p-8 shadow-xs">
         <PhenologySelector 
           currentStage={data.currentStage} 
           onSelectStage={handleSelectStage} 
@@ -446,63 +435,63 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
       </div>
 
       {/* CONFIGURATION DES NOTIFICATIONS PAR E-MAIL */}
-      <div className="bg-white rounded-[2.5rem] p-8 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
+      <div className="bg-white rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-6 lg:p-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
             <Mail className="w-6 h-6" />
           </div>
-          <div>
-            <h3 className="text-lg font-extrabold text-slate-900">Destinataire des Alertes E-mail (ITRA)</h3>
+          <div className="min-w-0">
+            <h3 className="text-base sm:text-lg font-extrabold text-slate-900">Destinataire des Alertes E-mail (ITRA)</h3>
             <p className="text-xs text-slate-400">Configurez l'adresse e-mail qui recevra les rapports d'irrigation et les alertes de stress hydrique pour cette zone.</p>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
           <input 
             type="email" 
             value={notificationEmail} 
             onChange={(e) => setNotificationEmail(e.target.value)}
             placeholder="chercheur.itra@exemple.tg"
-            className="bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-sm font-bold text-slate-800 focus:outline-emerald-600 w-full sm:w-80"
+            className="bg-slate-50 border border-slate-200 rounded-2xl px-4 sm:px-5 py-3 sm:py-3.5 text-sm font-bold text-slate-800 focus:outline-emerald-600 w-full sm:w-72 lg:w-80"
           />
           <button 
             onClick={handleSaveEmailConfig}
-            className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs uppercase tracking-wider transition-all shadow-md shadow-emerald-100 cursor-pointer whitespace-nowrap"
+            className="w-full sm:w-auto px-6 py-3 sm:py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs uppercase tracking-wider transition-all shadow-md shadow-emerald-100 cursor-pointer whitespace-nowrap"
           >
             Enregistrer
           </button>
         </div>
       </div>
       {emailStatusMessage && (
-        <p className="text-xs text-emerald-600 font-bold px-4 -mt-4">{emailStatusMessage}</p>
+        <p className="text-xs text-emerald-600 font-bold px-2 sm:px-4 -mt-4">{emailStatusMessage}</p>
       )}
 
       {/* 4. PILOTAGE MANUEL & HISTORIQUE */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2 bg-white rounded-[2.5rem] p-8 shadow-xs">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
+        <div className="lg:col-span-2 bg-white rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-6 lg:p-8 shadow-xs">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
             <div>
-              <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-3">
+                <div className="w-10 h-10 shrink-0 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
                   <Sliders className="w-5 h-5" />
                 </div>
                 Pilotage Manuel de l'Irrigation
               </h3>
-              <p className="text-xs text-slate-400 mt-1 ml-13">Déclenchement instantané des vannes pour la zone active.</p>
+              <p className="text-xs text-slate-400 mt-1 sm:ml-[52px]">Déclenchement instantané des vannes pour la zone active.</p>
             </div>
-            <span className={`px-4 py-2 rounded-2xl text-xs font-extrabold tracking-wide shadow-xs ${isPumpRunning ? 'bg-emerald-100 text-emerald-800 animate-pulse' : 'bg-slate-100 text-slate-600'}`}>
+            <span className={`px-4 py-2 rounded-2xl text-xs font-extrabold tracking-wide shadow-xs whitespace-nowrap ${isPumpRunning ? 'bg-emerald-100 text-emerald-800 animate-pulse' : 'bg-slate-100 text-slate-600'}`}>
               Statut : {isPumpRunning ? 'EN MARCHE' : 'ARRÊTÉE'}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-end pt-2">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Durée d'impulsion</label>
               <select 
                 value={selectedDuration} 
                 onChange={(e) => setSelectedDuration(Number(e.target.value))}
                 disabled={isPumpRunning}
-                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-sm font-bold text-slate-800 focus:outline-emerald-600 cursor-pointer"
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3 sm:py-3.5 text-sm font-bold text-slate-800 focus:outline-emerald-600 cursor-pointer"
               >
                 <option value={5}>5 minutes</option>
                 <option value={10}>10 minutes</option>
@@ -514,12 +503,12 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
             <div className="md:col-span-2">
               <button 
                 onClick={() => isPumpRunning ? handleEmergencyStop() : handleManualTrigger(selectedDuration)}
-                className={`w-full py-4 px-8 rounded-2xl font-extrabold text-sm tracking-wider uppercase text-white flex items-center justify-center gap-3 shadow-lg transition-all cursor-pointer ${
+                className={`w-full py-3.5 sm:py-4 px-5 sm:px-8 rounded-2xl font-extrabold text-xs sm:text-sm tracking-wider uppercase text-white flex items-center justify-center gap-2 sm:gap-3 shadow-lg transition-all cursor-pointer text-center ${
                   isPumpRunning ? 'bg-rose-600 hover:bg-rose-500 shadow-rose-200' : 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-200'
                 }`}
               >
-                <Power className="w-5 h-5" />
-                {isPumpRunning ? 'ARRÊT D\'URGENCE' : `LANCER L'IRRIGATION (${selectedDuration} MIN)`}
+                <Power className="w-5 h-5 shrink-0" />
+                <span>{isPumpRunning ? 'ARRÊT D\'URGENCE' : `LANCER L'IRRIGATION (${selectedDuration} MIN)`}</span>
               </button>
             </div>
           </div>
@@ -527,14 +516,14 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
 
         <div 
           onClick={() => setIsHistoryModalOpen(true)}
-          className="bg-white rounded-[2.5rem] p-8 shadow-xs cursor-pointer hover:border-emerald-200 border border-transparent transition-all group relative overflow-hidden flex flex-col justify-between"
+          className="bg-white rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-6 lg:p-8 shadow-xs cursor-pointer hover:border-emerald-200 border border-transparent transition-all group relative overflow-hidden flex flex-col justify-between"
         >
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-emerald-600" /> Derniers Arrosages
+            <div className="flex items-center justify-between mb-4 gap-2">
+              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <Calendar className="w-5 h-5 shrink-0 text-emerald-600" /> Derniers Arrosages
               </h3>
-              <span className="text-xs font-bold text-emerald-600 flex items-center gap-0.5 group-hover:translate-x-1 transition-transform">
+              <span className="text-xs font-bold text-emerald-600 flex items-center gap-0.5 group-hover:translate-x-1 transition-transform shrink-0">
                 Voir tout <ChevronRight className="w-4 h-4" />
               </span>
             </div>
@@ -542,12 +531,12 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
             <div className="space-y-3">
               {historiqueIrrigation.length > 0 ? (
                 historiqueIrrigation.slice(0, 2).map((item, index) => (
-                  <div key={item.id || index} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
-                    <div>
-                      <span className="font-bold text-slate-800 block">{item.type || item.mode || 'Irrigation'}</span>
+                  <div key={item.id || index} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs gap-2">
+                    <div className="min-w-0">
+                      <span className="font-bold text-slate-800 block truncate">{item.type || item.mode || 'Irrigation'}</span>
                       <span className="text-slate-400 text-[10px]">{item.date || item.created_at}</span>
                     </div>
-                    <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-extrabold rounded-full">
+                    <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-extrabold rounded-full shrink-0">
                       {item.volume || `${item.duree || 0} min`}
                     </span>
                   </div>
@@ -558,49 +547,49 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-50 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+          <div className="mt-6 pt-4 border-t border-slate-50 flex items-center justify-between text-[11px] text-slate-400 font-medium gap-2">
             <span>{historiqueIrrigation.length} enregistrement(s) total</span>
-            <span className="text-emerald-600 font-bold group-hover:underline">Cliquer pour ouvrir</span>
+            <span className="text-emerald-600 font-bold group-hover:underline shrink-0">Cliquer pour ouvrir</span>
           </div>
         </div>
       </div>
 
       {/* MODALE DE L'HISTORIQUE COMPLET */}
       {isHistoryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-100">
-            <div className="p-6 md:p-8 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-[1.75rem] sm:rounded-[2.5rem] w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-100">
+            <div className="p-5 sm:p-6 md:p-8 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 shrink-0 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
                   <Calendar className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-extrabold text-slate-900">Historique Complet des Arrosages</h3>
-                  <p className="text-xs text-slate-400">Zone active : {parcelleInfo.nom_zone}</p>
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900 truncate">Historique Complet des Arrosages</h3>
+                  <p className="text-xs text-slate-400 truncate">Zone active : {parcelleInfo.nom_zone}</p>
                 </div>
               </div>
               <button 
                 onClick={() => setIsHistoryModalOpen(false)}
-                className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="w-10 h-10 shrink-0 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 md:p-8 overflow-y-auto space-y-3 max-h-[60vh]">
+            <div className="p-5 sm:p-6 md:p-8 overflow-y-auto space-y-3 max-h-[60vh]">
               {historiqueIrrigation.length > 0 ? (
                 historiqueIrrigation.map((item, index) => (
-                  <div key={item.id || index} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs hover:bg-emerald-50/20 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                  <div key={item.id || index} className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs hover:bg-emerald-50/20 transition-colors gap-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 shrink-0 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
                         #{historiqueIrrigation.length - index}
                       </div>
-                      <div>
-                        <span className="font-extrabold text-slate-900 block text-sm">{item.type || item.mode || 'Irrigation'}</span>
+                      <div className="min-w-0">
+                        <span className="font-extrabold text-slate-900 block text-sm truncate">{item.type || item.mode || 'Irrigation'}</span>
                         <span className="text-slate-400 text-xs">{item.date || item.created_at}</span>
                       </div>
                     </div>
-                    <span className="px-3.5 py-1.5 bg-emerald-100/80 text-emerald-800 font-black rounded-full text-xs">
+                    <span className="px-3 sm:px-3.5 py-1.5 bg-emerald-100/80 text-emerald-800 font-black rounded-full text-xs shrink-0">
                       {item.volume || `${item.duree || 0} min`}
                     </span>
                   </div>
@@ -612,7 +601,7 @@ export default function DashboardContent({ initialData }: DashboardContentProps)
               )}
             </div>
 
-            <div className="p-6 border-t border-slate-100 bg-slate-50 flex justify-end">
+            <div className="p-5 sm:p-6 border-t border-slate-100 bg-slate-50 flex justify-end">
               <button
                 onClick={() => setIsHistoryModalOpen(false)}
                 className="px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"

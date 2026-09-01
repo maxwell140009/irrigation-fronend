@@ -32,10 +32,10 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Erreur lors de l’inscription');
+        throw new Error(data.message || "Erreur lors de l'inscription");
       }
 
-      // Redirection vers la page de connexion ou le dashboard après succès
+      // Redirection vers la page de connexion après succès
       router.push('/login');
     } catch (err: any) {
       setError(err.message || 'Impossible de joindre le serveur backend');
@@ -48,24 +48,24 @@ export default function RegisterPage() {
     <div className="min-h-screen w-full flex bg-slate-50">
       
       {/* SECTION GAUCHE : FORMULAIRE D'INSCRIPTION */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-between p-8 md:p-16 lg:p-20">
+      <div className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-8 md:p-16 lg:p-20">
         
         {/* En-tête avec Logo */}
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-emerald-100">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-emerald-600 flex items-center justify-center text-white text-lg sm:text-xl font-bold shadow-lg shadow-emerald-100">
             🌱
           </div>
           <div>
-            <h1 className="font-extrabold text-slate-900 text-lg tracking-tight">AGRI-ITRA</h1>
-            <p className="text-xs text-slate-400 font-medium">Smart Irrigation</p>
+            <h1 className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">AGRI-ITRA</h1>
+            <p className="text-[11px] sm:text-xs text-slate-400 font-medium">Irrigation intelligente</p>
           </div>
         </div>
 
         {/* Corps du formulaire */}
-        <div className="max-w-md w-full mx-auto my-auto py-8">
-          <div className="mb-8">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Create Account</h2>
-            <p className="text-base text-slate-500 mt-2 font-medium">Join AGRI-ITRA to manage your crops and soil</p>
+        <div className="max-w-md w-full mx-auto my-auto py-8 sm:py-10">
+          <div className="mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Créer un compte</h2>
+            <p className="text-sm sm:text-base text-slate-500 mt-2 font-medium">Rejoignez AGRI-ITRA pour gérer vos cultures et votre sol</p>
           </div>
 
           {error && (
@@ -74,9 +74,9 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-2">Full Name</label>
+              <label className="block text-sm font-bold text-slate-700 mb-2">Nom complet</label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
                   <User className="w-5 h-5" />
@@ -86,14 +86,14 @@ export default function RegisterPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Gwenny Georg"
-                  className="w-full bg-white border border-slate-200 rounded-2xl pl-12 pr-4 py-4 text-base font-medium text-slate-900 focus:outline-none focus:border-emerald-600 shadow-sm transition-all"
+                  placeholder="Kokou Maxime Akoussan"
+                  className="w-full bg-white border border-slate-200 rounded-2xl pl-12 pr-4 py-3.5 sm:py-4 text-base font-medium text-slate-900 focus:outline-none focus:border-emerald-600 shadow-sm transition-all"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-2">Email Address</label>
+              <label className="block text-sm font-bold text-slate-700 mb-2">Adresse e-mail</label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
                   <Mail className="w-5 h-5" />
@@ -103,14 +103,14 @@ export default function RegisterPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="gwennygeorg@gmail.com"
-                  className="w-full bg-white border border-slate-200 rounded-2xl pl-12 pr-4 py-4 text-base font-medium text-slate-900 focus:outline-none focus:border-emerald-600 shadow-sm transition-all"
+                  placeholder="maxime.akoussan@gmail.com"
+                  className="w-full bg-white border border-slate-200 rounded-2xl pl-12 pr-4 py-3.5 sm:py-4 text-base font-medium text-slate-900 focus:outline-none focus:border-emerald-600 shadow-sm transition-all"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-2">Password</label>
+              <label className="block text-sm font-bold text-slate-700 mb-2">Mot de passe</label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
                   <Lock className="w-5 h-5" />
@@ -121,7 +121,7 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full bg-white border border-slate-200 rounded-2xl pl-12 pr-12 py-4 text-base font-medium text-slate-900 focus:outline-none focus:border-emerald-600 shadow-sm transition-all"
+                  className="w-full bg-white border border-slate-200 rounded-2xl pl-12 pr-12 py-3.5 sm:py-4 text-base font-medium text-slate-900 focus:outline-none focus:border-emerald-600 shadow-sm transition-all"
                 />
                 <button 
                   type="button"
@@ -136,57 +136,57 @@ export default function RegisterPage() {
             <button 
               type="submit"
               disabled={loading}
-              className="w-full py-4 px-8 rounded-2xl font-bold text-base text-white bg-slate-900 hover:bg-slate-800 shadow-xl shadow-slate-200 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+              className="w-full py-3.5 sm:py-4 px-8 rounded-2xl font-bold text-base text-white bg-slate-900 hover:bg-slate-800 shadow-xl shadow-slate-200 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 <>
-                  <span>Register</span>
+                  <span>S'inscrire</span>
                   <ArrowRight className="w-5 h-5" />
                 </>
               )}
             </button>
           </form>
 
-          <div className="relative my-8">
+          <div className="relative my-6 sm:my-8">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-slate-200" />
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-slate-50 px-4 text-slate-400 font-bold tracking-wider">OR</span>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-slate-50 px-4 text-slate-400 font-bold tracking-wider">OU</span>
             </div>
           </div>
 
           <button 
             type="button"
-            className="w-full py-4 px-8 rounded-2xl font-bold text-base text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm flex items-center justify-center gap-3 transition-all"
+            className="w-full py-3.5 sm:py-4 px-8 rounded-2xl font-bold text-base text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm flex items-center justify-center gap-3 transition-all"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.17 21.31 7.22 24 12 24z"/>
               <path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.6H1.18C.43 8.12 0 9.83 0 12s.43 3.88 1.18 5.4l4.09-3.16z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.17 2.69 1.18 6.6l4.09 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/>
             </svg>
-            <span>Register with Google</span>
+            <span>S'inscrire avec Google</span>
           </button>
 
-          <p className="text-center text-sm text-slate-500 mt-8 font-medium">
-            Already have an account?{' '}
+          <p className="text-center text-sm text-slate-500 mt-6 sm:mt-8 font-medium">
+            Vous avez déjà un compte ?{' '}
             <Link href="/login" className="font-bold text-emerald-600 hover:underline">
-              Sign In
+              Se connecter
             </Link>
           </p>
         </div>
 
         {/* Footer info */}
         <p className="text-xs text-slate-400 font-medium text-center">
-          By registering, you agree to our Terms of Service and Privacy Policy.
+          En vous inscrivant, vous acceptez nos Conditions d'utilisation et notre Politique de confidentialité.
         </p>
 
       </div>
 
-      {/* SECTION DROITE : PREVIEW VISUEL */}
+      {/* SECTION DROITE : PREVIEW VISUEL (masquée sur mobile) */}
       <div className="hidden lg:flex lg:w-1/2 bg-emerald-600 p-12 relative overflow-hidden items-center justify-center">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-emerald-700 opacity-90" />
         
@@ -196,17 +196,17 @@ export default function RegisterPage() {
               <div className="w-10 h-10 rounded-2xl bg-emerald-600 flex items-center justify-center text-white font-bold">
                 🌱
               </div>
-              <span className="font-extrabold text-lg text-slate-900">Greenhouse Monitoring</span>
+              <span className="font-extrabold text-lg text-slate-900">Suivi de la serre</span>
             </div>
             <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
-              Live Preview
+              Aperçu en direct
             </span>
           </div>
 
           <div className="space-y-6">
             <div className="bg-slate-900 text-white p-6 rounded-2xl flex items-center justify-between shadow-lg">
               <div>
-                <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">Température Serre</p>
+                <p className="text-xs text-slate-400 font-bold">Température serre</p>
                 <p className="text-4xl font-black mt-1">22°C</p>
               </div>
               <div className="text-right">
@@ -218,11 +218,11 @@ export default function RegisterPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-emerald-600 text-white p-5 rounded-2xl shadow-sm">
-                <p className="text-xs uppercase font-bold text-emerald-100">Humidité Sol</p>
+                <p className="text-xs font-bold text-emerald-100">Humidité du sol</p>
                 <p className="text-3xl font-extrabold mt-2">67%</p>
               </div>
               <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
-                <p className="text-xs uppercase font-bold text-slate-400">Vent Extérieur</p>
+                <p className="text-xs font-bold text-slate-400">Vent extérieur</p>
                 <p className="text-3xl font-extrabold text-slate-900 mt-2">2 m/s</p>
               </div>
             </div>

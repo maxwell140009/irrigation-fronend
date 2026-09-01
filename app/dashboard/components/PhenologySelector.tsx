@@ -21,8 +21,8 @@ export default function PhenologySelector({ currentStage, onSelectStage }: Pheno
   return (
     <div>
       <div className="flex items-center gap-2 mb-4">
-        <Activity className="w-5 h-5 text-emerald-600" />
-        <h2 className="text-base font-bold text-slate-900">Stade Phénologique du Maïs (Coefficient Kc)</h2>
+        <Activity className="w-5 h-5 shrink-0 text-emerald-600" />
+        <h2 className="text-sm sm:text-base font-bold text-slate-900">Stade Phénologique du Maïs (Coefficient Kc)</h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -34,17 +34,17 @@ export default function PhenologySelector({ currentStage, onSelectStage }: Pheno
             <button
               key={stageKey}
               onClick={() => onSelectStage(stageKey)}
-              className={`text-left p-4 rounded-2xl border transition-all ${
+              className={`text-left p-3.5 sm:p-4 rounded-2xl border transition-all ${
                 isSelected 
                   ? 'bg-emerald-50 border-emerald-500 shadow-sm ring-1 ring-emerald-500' 
                   : 'bg-slate-50 border-slate-200 hover:border-slate-300'
               }`}
             >
-              <div className="flex items-center justify-between mb-1">
-                <span className={`font-bold text-xs ${isSelected ? 'text-emerald-900' : 'text-slate-800'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className={`font-bold text-xs truncate ${isSelected ? 'text-emerald-900' : 'text-slate-800'}`}>
                   {stage.name}
                 </span>
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold shrink-0 ${isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
                   Kc: {stage.kc.toFixed(2)}
                 </span>
               </div>
